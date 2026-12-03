@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>President</title>
+<style>
+:root{--cw:clamp(40px,10.5vw,66px);--gold:#d9a82b;--ink:#f6efd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(#1c1410,#0b0706);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+button,input{font:inherit}
+.btn{background:linear-gradient(#e6bd4a,#b88a1c);color:#2a1a00;border:0;border-radius:10px;padding:.65em 1.2em;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #6b4a00,0 6px 12px #0006}
+.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.alt{background:#2b3a31;color:var(--ink);box-shadow:0 3px 0 #111}
+input{background:#fff8e6;border:2px solid var(--gold);border-radius:10px;padding:.65em;color:#222;width:100%}
+.panel{max-width:460px;margin:6vh auto;padding:24px;background:#143a28;border:3px solid var(--gold);border-radius:18px;box-shadow:0 10px 40px #000a}
+h1{letter-spacing:.3em;text-align:center;font-size:2.4em;margin:.1em 0;color:var(--gold);text-shadow:0 2px 0 #000}
+.row{display:flex;gap:10px;margin:10px 0}.small{font-size:.85em;opacity:.85;line-height:1.4}
+#toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#8b1a1a;color:#fff;padding:.6em 1.1em;border-radius:10px;z-index:50;display:none;max-width:90vw}
+#net{position:fixed;top:0;left:0;right:0;background:#b8860b;color:#000;text-align:center;padding:4px;z-index:49;display:none}
+.code{font-size:2.6em;letter-spacing:.25em;text-align:center;color:var(--gold);background:#0006;border-radius:12px;padding:.1em}
+.pl{display:flex;justify-content:space-between;padding:8px 12px;margin:4px 0;background:#0004;border-radius:8px}.pl.empty{opacity:.4;border:1px dashed var(--gold);background:none}
+#game{display:none;height:100vh;position:relative}
+.wood{position:absolute;left:1.5vw;right:1.5vw;top:46px;bottom:calc(var(--cw)*1.4 + 120px);border-radius:48px;padding:14px;background:linear-gradient(135deg,#5b3517,#8a5a2b 30%,#4a2a10 60%,#7a4b20);box-shadow:0 12px 40px #000c,inset 0 0 12px #000}
+.felt{position:relative;width:100%;height:100%;border-radius:36px;background:radial-gradient(ellipse at center,#1f7a4a,#0f4a2b 70%,#0a3520);box-shadow:inset 0 0 40px #000b,0 0 0 2px var(--gold)}
+.felt:before{content:"";position:absolute;inset:10px;border:2px dashed #e9d9a066;border-radius:28px}
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;width:96px;font-size:12px;transition:.3s}
+.av{width:42px;height:42px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff;border:3px solid var(--gold);position:relative}
+.seat.turn .av{animation:pulse 1s infinite;border-color:#fff}.seat.fin{opacity:.5}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #ffd54a66,0 0 18px #ffd54a}}
+.crown{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:22px}
+.nm{background:#000a;border-radius:8px;padding:1px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt{color:var(--gold);font-size:11px}
+.cnt{position:absolute;right:-8px;bottom:-6px;background:#fff8e6;color:#222;border-radius:10px;font-size:11px;padding:0 5px;border:1px solid #000}
+#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:70%}
+#pile{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4)}#pile .card{margin:0 -6px;--cw:calc(var(--cw)*.95)}
+#status{margin-top:8px;background:#000a;border-radius:20px;padding:4px 14px;display:inline-block}
+.drop{animation:drop .35s ease-out}@keyframes drop{from{transform:translateY(-60px) scale(1.3) rotate(-12deg);opacity:0}}
+.noanim .drop,.noanim .seat.turn .av{animation:none}
+#me{position:absolute;left:0;right:0;bottom:0;padding:6px 8px 12px;text-align:center}
+#hand{display:flex;justify-content:center;padding-top:22px;overflow-x:auto;min-height:calc(var(--cw)*1.4 + 30px)}
+#hand .card{margin-left:calc(var(--cw)*-.42);cursor:pointer;transition:transform .15s;flex:none}#hand .card:first-child{margin-left:0}
+#hand .card.sel{transform:translateY(-20px)}#hand .card.new{outline:3px solid #ffd54a}
+.card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.09);position:relative;flex:none;font-family:Georgia,serif;user-select:none;
+ background:linear-gradient(145deg,#fffdf4,#f3ead0);box-shadow:0 1px 2px #0008,0 4px 8px #0005,inset 0 0 0 1px #d8cca6;color:#111;font-size:calc(var(--cw)*.28)}
+.card.r{color:#c0182b}.idx{position:absolute;left:7%;top:3%;line-height:.95;text-align:center;font-weight:700}.idx i{display:block;font-style:normal;font-size:.8em}
+.idx.b{left:auto;right:7%;top:auto;bottom:3%;transform:rotate(180deg)}
+.pips{position:absolute;left:24%;right:24%;top:15%;bottom:15%}.pip{position:absolute;transform:translate(-50%,-50%);font-size:1.15em;line-height:1}.pip.f{transform:translate(-50%,-50%) rotate(180deg)}
+.big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4em}.card svg{position:absolute;left:22%;top:12%;width:56%;height:76%}
+.back{background:#fffdf4;padding:calc(var(--cw)*.07)}.back div{width:100%;height:100%;border-radius:calc(var(--cw)*.05);position:relative;background:radial-gradient(circle at center,#fff3 0 18%,transparent 19%),repeating-linear-gradient(45deg,#a0101f 0 3px,#7d0b17 3px 6px),repeating-linear-gradient(-45deg,#0000 0 3px,#fff2 3px 4px);box-shadow:inset 0 0 0 2px #fff8e6,inset 0 0 0 4px #a0101f,inset 0 0 0 5px #fff8e6}
+.back div:after{content:"♠";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;height:46%;border-radius:50%;background:#fff8e6;color:#a0101f;display:flex;align-items:center;justify-content:center;border:2px solid #a0101f;font-size:1.3em}
+#bar{position:absolute;top:6px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#acts{display:flex;gap:8px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:40;padding:14px}.modal>div{background:#143a28;border:3px solid var(--gold);border-radius:16px;padding:18px;max-width:430px;max-height:85vh;overflow:auto}
+.rk{display:inline-block;margin:2px;padding:6px 9px;background:#0005;border-radius:6px;cursor:pointer}.rk.on{background:var(--gold);color:#000}
+</style></head><body>
+<div id="net">Connection lost — reconnecting…</div><div id="toast"></div>
+
+<div id="home" class="panel">
+ <h1>PRESIDENT</h1>
+ <input id="name" placeholder="Your name" maxlength="14" autocomplete="off">
+ <div class="row"><button class="btn" style="flex:1" onclick="doCreate()">Create Room</button></div>
+ <div class="row"><input id="rc" placeholder="Room code" maxlength="5" style="text-transform:uppercase"><button class="btn" onclick="doJoin()">Join Room</button></div>
+ <p class="small"><b>How it works:</b> 4, 5 or 8 players climb from Scum to President. Beat the play with a higher set of the same size (single, pair, triple, four). Aces clear singles, pairs and triples; two Aces clear a four of a kind. Two passes in a row end a play. The round continues until everyone is out; finishing order sets next round's titles and card exchange. <a href="#" onclick="rules();return false" style="color:var(--gold)">Full rules</a></p>
+</div>
+
+<div id="lobby" class="panel" style="display:none">
+ <h1 style="font-size:1.6em">LOBBY</h1><div class="code" id="lcode"></div>
+ <div class="row"><button class="btn alt" style="flex:1" onclick="copy(false)">Copy code</button><button class="btn alt" style="flex:1" onclick="copy(true)">Copy invite link</button></div>
+ <div id="lcount" class="small"></div><div id="lpl"></div>
+ <div id="lset"></div><div class="row"><button class="btn" id="startBtn" style="flex:1" onclick="act('start')">Start Game</button><button class="btn alt" onclick="leave()">Leave</button></div>
+ <p class="small" id="lhint"></p>
+</div>
+
+<div id="game">
+ <div id="bar"><span id="rinfo"></span><span><button class="btn alt" style="padding:.3em .8em" onclick="menu()">☰ Menu</button></span></div>
+ <div class="wood"><div class="felt" id="felt"><div id="center"><div id="pile"></div><div id="status"></div></div></div></div>
+ <div id="me"><div id="panel"></div><div id="acts"></div><div id="hand"></div></div>
+</div>
+
+<div class="modal" id="mm"><div id="mc"></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,sel=new Set(),reqRanks=new Set(),prev=null,poll=null,busy=false;
+let sess=JSON.parse(localStorage.getItem('pres_sess')||'null');            // identity token only; game state lives on the server
+let pref=JSON.parse(localStorage.getItem('pres_pref')||'{"mute":false,"anim":true}');
+const sv=()=>localStorage.setItem('pres_pref',JSON.stringify(pref));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3500)}
+function net(ok){$('#net').style.display=ok?'none':'block'}
+async function api(action,extra={}){let r;try{r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code:sess&&sess.code,token:sess&&sess.token,...extra})})}catch(e){net(false);throw new Error('Cannot reach the server')}
+ net(true);const j=await r.json().catch(()=>({error:'Bad server response'}));if(!r.ok){const e=new Error(j.error||'Error');e.status=r.status;throw e}return j}
+function snd(f,d=.09,t='sine'){if(pref.mute)return;try{const a=snd.a||(snd.a=new(window.AudioContext||window.webkitAudioContext)),o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=f;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function setSess(j){sess={code:j.code,token:j.token};localStorage.setItem('pres_sess',JSON.stringify(sess));S=j;prev=null;start()}
+async function doCreate(){const name=$('#name').value.trim();if(!name)return toast('Enter your name first');try{setSess(await api('create',{name,code:null,token:null}))}catch(e){toast(e.message)}}
+async function doJoin(){const name=$('#name').value.trim(),code=$('#rc').value.trim().toUpperCase();if(!name)return toast('Enter your name first');if(code.length!==5)return toast('Enter the 5-character room code');
+ try{const same=sess&&sess.code===code?sess.token:null;setSess(await api('join',{name,code,token:same}))}catch(e){toast(e.message)}}
+function start(){clearInterval(poll);render();poll=setInterval(tick,3000)}
+async function tick(){if(busy||!sess)return;try{S=await api('state');render()}catch(e){if(e.status===404||e.status===403){toast('Room is no longer available');leave(true)}}}
+async function act(a,x={}){busy=true;try{S=await api(a,x);render()}catch(e){toast(e.message);snd(150,.2,'square')}finally{busy=false}}
+function leave(force){if(!force&&S&&S.status==='game'&&S.gstatus!=='done'&&!confirm('Leave the active game? You can rejoin with the same room code on this device.'))return;
+ clearInterval(poll);if(force)localStorage.removeItem('pres_sess');if(force)sess=null;S=null;show('home');if(sess)$('#rc').value=sess.code}
+function show(id){['home','lobby','game'].forEach(i=>$('#'+i).style.display=i===id?(i==='game'?'block':'block'):'none');$('#mm').style.display='none'}
+function copy(link){const t=link?location.origin+location.pathname+'?room='+S.code:S.code;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied: '+t),()=>prompt('Copy this:',t))}
+const SY={S:'♠',H:'♥',D:'♦',C:'♣'},RL=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||r);
+const PIPS={2:[[50,0],[50,100,1]],3:[[50,0],[50,50],[50,100,1]],4:[[0,0],[100,0],[0,100,1],[100,100,1]],5:[[0,0],[100,0],[50,50],[0,100,1],[100,100,1]],6:[[0,0],[100,0],[0,50],[100,50],[0,100,1],[100,100,1]],
+7:[[0,0],[100,0],[50,25],[0,50],[100,50],[0,100,1],[100,100,1]],8:[[0,0],[100,0],[50,25],[0,50],[100,50],[50,75,1],[0,100,1],[100,100,1]],
+9:[[0,0],[100,0],[0,33],[100,33],[50,50],[0,67,1],[100,67,1],[0,100,1],[100,100,1]],10:[[0,0],[100,0],[50,17],[0,33],[100,33],[0,67,1],[100,67,1],[50,83,1],[0,100,1],[100,100,1]]};
+function court(r,c){const cr=r==13?'<path d="M12 14l3-7 5 5 5-5 3 7z" fill="#d9a82b" stroke="#6b4a00" stroke-width=".6"/>':r==12?'<path d="M13 14q7-10 14 0z" fill="#d9a82b" stroke="#6b4a00" stroke-width=".6"/><circle cx="20" cy="8" r="1.5" fill="'+c+'"/>':'<path d="M12 13q8-9 17-1l-4 3z" fill="'+c+'" stroke="#222" stroke-width=".5"/><path d="M26 10q6-9 9-3" stroke="#d9a82b" fill="none" stroke-width="1.2"/>';
+ const b='<g transform="translate(5.6,3) scale(.72)">'+cr+'<ellipse cx="20" cy="20" rx="5" ry="6" fill="#f3d9b5" stroke="#333" stroke-width=".6"/><path d="M11 40q0-13 9-13t9 13z" fill="'+c+'" stroke="#222" stroke-width=".6"/><path d="M15 40l5-9 5 9z" fill="#fff6dc" stroke="#222" stroke-width=".4"/><circle cx="18" cy="19" r=".7"/><circle cx="22" cy="19" r=".7"/>'+(r==13?'<path d="M16 23q4 5 8 0z" fill="#7a5a30"/>':'')+'</g>';
+ return '<svg viewBox="0 0 40 60"><rect x="1" y="1" width="38" height="58" rx="3" fill="#fff8e6" stroke="'+c+'" stroke-width=".8"/>'+b+'<g transform="rotate(180 20 30)">'+b+'</g><path d="M2 30h36" stroke="'+c+'" stroke-width=".4"/></svg>'}
+function card(c,x=''){const red=c.s==='H'||c.s==='D',col=red?'#c0182b':'#111',s=SY[c.s],l=RL(c.r);let m='';
+ if(c.r>=11)m=court(c.r,col);else if(c.r===14)m='<div class="big" style="font-size:3.2em">'+s+'</div>';else m='<div class="pips">'+PIPS[c.r].map(p=>'<span class="pip'+(p[2]?' f':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%">'+s+'</span>').join('')+'</div>';
+ return '<div class="card '+(red?'r ':'')+x+'" data-id="'+c.id+'"><div class="idx">'+l+'<i>'+s+'</i></div>'+m+'<div class="idx b">'+l+'<i>'+s+'</i></div></div>'}
+const back='<div class="card back"><div></div></div>';
+function render(){if(!S)return;if(S.status==='lobby'){show('lobby');renderLobby()}else{show('game');renderGame()}}
+function renderLobby(){$('#lcode').textContent=S.code;const P=S.players;$('#lcount').textContent=P.length+' / '+S.max+' seats taken';
+ $('#lpl').innerHTML=P.map(p=>'<div class="pl"><span>'+esc(p.name)+(p.host?' 👑 host':'')+(p.id===S.you?' (you)':'')+'</span><span>'+(p.connected?'🟢':'⚪')+'</span></div>').join('')+Array.from({length:S.max-P.length},()=>'<div class="pl empty"><span>Empty seat — a bot will sit here</span></div>').join('');
+ $('#lset').innerHTML=S.host?'<div class="row" style="align-items:center">Players: '+[4,5,8].map(n=>'<button class="btn '+(n===S.max?'':'alt')+'" onclick="act(\'setmax\',{max:'+n+'})">'+n+'</button>').join('')+'</div>':'<div class="small">Players: '+S.max+' (host decides)</div>';
+ $('#startBtn').style.display=S.host?'':'none';$('#lhint').textContent=S.host?'Empty seats are filled with bots when you start.':'Waiting for the host to start…'}
+function renderGame(){const P=S.players,n=P.length,g=S.gstatus,me=S.seat;document.body.classList.toggle('noanim',!pref.anim);
+ $('#rinfo').textContent='Room '+S.code+' · Round '+S.round;
+ document.querySelectorAll('.seat').forEach(e=>e.remove());const felt=$('#felt');
+ P.forEach((p,i)=>{const k=(i-me+n)%n,th=(90+360*k/n)*Math.PI/180,x=50+(k?43:0)*Math.cos(th),y=k?50+40*Math.sin(th):92;if(!k&&me>=0)return;
+  const d=document.createElement('div');d.className='seat'+(g==='playing'&&S.turn===i?' turn':'')+(p.finished?' fin':'');d.style.left=x+'%';d.style.top=Math.max(9,y)+'%';
+  d.innerHTML='<div class="av" style="background:hsl('+(i*47%360)+',45%,38%)">'+(p.title==='President'?'<span class="crown">👑</span>':'')+esc(p.name[0]||'?')+'<span class="cnt">'+p.count+'</span></div><div class="nm">'+esc(p.name)+(p.bot?' 🤖':'')+(p.connected?'':' ⚠')+'</div><div class="tt">'+(p.finished?'✔ out · ':'')+(p.title||'')+'</div>';felt.appendChild(d)});
+ const pl=S.pile,key=pl?pl.by+':'+pl.cards.map(c=>c.id):'';$('#pile').innerHTML=pl?pl.cards.map(c=>card(c,key!==prev?'drop':'')).join(''):'<div class="small">Table is clear — lead any set</div>';
+ if(prev!==null&&key!==prev)snd(pl?420:260,.12);prev=key;
+ const mine=g==='playing'&&S.turn===me,tn=P[S.turn];$('#status').textContent=g==='done'?'Round over':g==='exchange'?'Card exchange':mine?'Your turn':(tn?tn.name+'’s turn':'');
+ if(mine&&!S._wasMine)snd(660,.15);S._wasMine=mine;
+ let pn='',acts='';
+ if(g==='done'){const t=S.finishOrder.map((s,i)=>(i+1)+'. '+esc(P[s].name)).join(' · ');pn='<div class="small"><b>Finishing order:</b> '+t+'</div>';acts=S.host?'<button class="btn" onclick="act(\'next\')">Next round</button>':'<span class="small">Waiting for host to start the next round…</span>'}
+ else if(g==='exchange'){const x=S.exchange,r=me===x.S?'S':me===x.P?'P':me===x.VP?'VP':me===x.VS?'VS':'';
+  if(r==='S'){pn='<div class="small">Your 2 highest cards went to the President. Request 2 ranks (optional):<br>'+[...Array(13)].map((_,i)=>'<span class="rk'+(reqRanks.has(i+2)||(x.request||[]).includes(i+2)?' on':'')+'" onclick="rr('+(i+2)+')">'+RL(i+2)+'</span>').join('')+'</div>';acts='<button class="btn" '+(x.request?'disabled':'')+' onclick="act(\'request\',{ranks:[...reqRanks]})">'+(x.request?'Request sent':'Send request')+'</button>'}
+  else if(r==='P'||r==='VP'){const k=r==='P'?2:1;pn='<div class="small">'+(r==='P'?'Gold-outlined cards are from the Scum. Pick '+k+' to give back'+(x.request?' — or accept the Scum’s request for '+x.request.map(RL).join(' & '):'')+'.':'Gold-outlined card is from the Vice-Scum. Pick 1 to give back.')+'</div>';
+   acts=x.done[r]?'<span class="small">Done — waiting…</span>':'<button class="btn" onclick="act(\'give\',{ids:[...sel]});sel.clear()">Give selected ('+sel.size+'/'+k+')</button>'+(r==='P'&&x.request?'<button class="btn alt" onclick="act(\'give\',{accept:true})">Accept request</button>':'')}
+  else pn='<div class="small">Waiting for the exchange to finish…</div>'}
+ else{acts='<button class="btn" '+(mine&&sel.size?'':'disabled')+' onclick="act(\'play\',{ids:[...sel]});sel.clear()">Play ('+sel.size+')</button><button class="btn alt" '+(mine&&pl?'':'disabled')+' onclick="act(\'pass\')">Pass</button>'}
+ $('#panel').innerHTML=pn;$('#acts').innerHTML=acts;
+ const rec=(S.exchange&&S.exchange.received)||[];[...sel].forEach(i=>{if(!S.hand.some(c=>c.id===i))sel.delete(i)});
+ $('#hand').innerHTML=(S.hand||[]).map(c=>card(c,(sel.has(c.id)?'sel ':'')+(rec.includes(c.id)?'new':''))).join('');
+ $('#hand').onclick=e=>{const el=e.target.closest('.card');if(!el)return;const id=+el.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);snd(900,.03);renderGame()}}
+function rr(r){reqRanks.has(r)?reqRanks.delete(r):reqRanks.add(r);renderGame()}
+function modal(h){$('#mc').innerHTML=h+'<div class="row"><button class="btn" onclick="$(\'#mm\').style.display=\'none\'">Close</button></div>';$('#mm').style.display='flex'}
+function rules(){modal('<h3>Rules</h3><p class="small">• 4 players: 1 deck. 5 & 8 players: 2 decks (5 players get 20 cards each, 4 leftovers discarded). Everyone gets at least one J, Q, K or A.<br>• Play 1–4 cards of the same rank. Beat the current play with a higher rank and the same number of cards. Order: 2 low … K, A high.<br>• A single Ace clears a single, pair or triple. A four of a kind needs two Aces. After a clear, the clearer leads again.<br>• Pass if you can’t or won’t play. Two passes in a row end the play; the last player to play leads next.<br>• Finishing your hand puts you out — play continues until only one player is left.<br>• Titles: 1st President, 2nd Vice-President, last Scum, second-last Vice-Scum, others Citizens.<br>• Exchange: Scum gives the President their 2 highest cards, Vice-Scum gives the Vice-President their highest. The Scum may request 2 ranks; the President accepts or gives back any 2 cards. The Vice-President gives back 1. Then the Scum leads and turns go in increasing authority.</p>')}
+function menu(){modal('<h3>Menu</h3><div class="row"><button class="btn alt" onclick="pref.mute=!pref.mute;sv();menu()">Sound: '+(pref.mute?'off':'on')+'</button><button class="btn alt" onclick="pref.anim=!pref.anim;sv();menu();render()">Animations: '+(pref.anim?'on':'off')+'</button></div><div class="row"><button class="btn alt" onclick="copy(false)">Copy room code</button><button class="btn alt" onclick="copy(true)">Copy invite link</button></div><div class="row"><button class="btn alt" onclick="rules()">Rules</button><button class="btn" style="background:#a33" onclick="$(\'#mm\').style.display=\'none\';leave()">Leave</button></div>')}
+(async()=>{const q=new URLSearchParams(location.search).get('room');if(q)$('#rc').value=q.toUpperCase();
+ if(sess){try{S=await api('state');start()}catch(e){if(e.status===404||e.status===403){localStorage.removeItem('pres_sess');sess=null}else toast(e.message)}}})();
+</script></body></html>
+
+
