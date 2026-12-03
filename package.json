@@ -1,0 +1,9 @@
+{
+  "name": "president-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multiplayer President card game hosted on Netlify with Netlify Blobs",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.7"
+  }
+}
